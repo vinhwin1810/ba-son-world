@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ba Son 3D · bán kính 2 km</title>
+<link rel="stylesheet" href="/src/style.css"></head><body>
+<canvas id="c"></canvas>
+<div id="load"><div><b>Ba Son</b><span id="msg">Đang tải dữ liệu thành phố…</span><i><u id="bar"></u></i></div></div>
+<button id="show" class="off">Điều khiển</button>
+<div id="ui">
+  <nav id="views" aria-label="Góc nhìn"></nav>
+  <div class="row"><output id="clock">16:58</output><input id="time" type="range" min="0" max="1439" step="1" aria-label="Giờ trong ngày"><button id="play" aria-pressed="false">Trôi giờ</button><button id="hide" title="Phím H">Ẩn</button></div>
+  <div class="row opts"><span id="times"></span><span class="grp"><button id="fly" aria-pressed="false">Bay tự do</button><button id="walk" aria-pressed="false">Đi bộ</button></span><label><input type="checkbox" id="clouds" checked> Mây</label><label>Chất lượng <select id="q"><option value="0">Nhẹ</option><option value="1" selected>Vừa</option><option value="2">Cao</option></select></label></div>
+</div>
+<p id="hint"></p><p id="credit">Dữ liệu: © OpenStreetMap contributors (ODbL), Overture Maps, Google Open Buildings, Microsoft</p>
+<script type="module" src="/src/main.js"></script></body></html>
