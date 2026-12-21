@@ -20,7 +20,7 @@ renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; r
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 1, 60000), ctl = new OrbitControls(camera, renderer.domElement)
 ctl.enableDamping = true; ctl.dampingFactor = .06; ctl.maxPolarAngle = 2.6; ctl.minDistance = 8; ctl.maxDistance = 6000
 
-const [city, blds] = await Promise.all(['city', 'buildings'].map(n => fetch(`/data/${n}.json`).then(r => r.json())))
+const [city, blds] = await Promise.all(['city', 'buildings'].map(n => fetch(`./data/${n}.json`).then(r => r.json())))
 alignRoads(city.roads)
 await prog('Dựng 37.000 công trình…', 15); const built = buildCity(blds, city); scene.add(built.group, built.clutter)
 await prog('Vẽ mặt đất, sông và đường…', 45); const ground = buildGround(city, blds), roads = buildRoads(city, onDeck), water = buildWater(city); scene.add(ground, roads, water.mesh)
@@ -34,15 +34,15 @@ const hemi = new THREE.HemisphereLight(0x9a8fb8, 0xd58a4a, 0); scene.add(hemi)
 await prog('Tính bầu khí quyển…', 82)
 const ecef = new THREE.Vector3(), w2e = new THREE.Matrix4(); { new Geodetic(city.lon * Math.PI / 180, city.lat * Math.PI / 180, 0).toECEF(ecef); const E = new THREE.Vector3(), N = new THREE.Vector3(), Up = new THREE.Vector3(); Ellipsoid.WGS84.getEastNorthUpVectors(ecef, E, N, Up); w2e.makeBasis(E, Up, N.negate()).setPosition(ecef) }
 const e2w = new THREE.Matrix4().extractRotation(w2e).transpose()
-const tex = await new Promise((ok, no) => new PrecomputedTexturesLoader({ format: 'binary', type: THREE.HalfFloatType }).load('/lib', ok, undefined, no))
+const tex = await new Promise((ok, no) => new PrecomputedTexturesLoader({ format: 'binary', type: THREE.HalfFloatType }).load('./lib', ok, undefined, no))
 const sky = new SkyMaterial({ ground: false }); Object.assign(sky, tex); sky.worldToECEFMatrix.copy(w2e); const skyMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), sky); skyMesh.frustumCulled = false; skyMesh.renderOrder = -100; scene.add(skyMesh)
 const sun = new SunDirectionalLight({ distance: 4000 }); sun.transmittanceTexture = tex.transmittanceTexture; sun.worldToECEFMatrix.copy(w2e); sun.castShadow = true; scene.add(sun, sun.target)
 const aerial = new AerialPerspectiveEffect(camera, { sky: false, sunLight: false, skyLight: false, correctGeometricError: false }); Object.assign(aerial, tex); aerial.worldToECEFMatrix.copy(w2e)
-const stbn = new STBNLoader().load('/lib/stbn.bin'); aerial.stbnTexture = stbn
+const stbn = new STBNLoader().load('./lib/stbn.bin'); aerial.stbnTexture = stbn
 const clouds = new CloudsEffect(camera); Object.assign(clouds, tex); clouds.worldToECEFMatrix.copy(w2e); clouds.stbnTexture = stbn
 { const v = (u, s) => new DataTextureLoader(THREE.Data3DTexture, parseUint8Array, { width: s, height: s, depth: s, format: THREE.RedFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, wrapR: THREE.RepeatWrapping, colorSpace: THREE.NoColorSpace }).load(u)
   const t2 = u => { const t = new THREE.TextureLoader().load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearMipMapLinearFilter; return t }
-  clouds.shapeTexture = v('/lib/shape.bin', CLOUD_SHAPE_TEXTURE_SIZE); clouds.shapeDetailTexture = v('/lib/shape_detail.bin', CLOUD_SHAPE_DETAIL_TEXTURE_SIZE); clouds.localWeatherTexture = t2('/lib/local_weather.png'); clouds.turbulenceTexture = t2('/lib/turbulence.png') }
+  clouds.shapeTexture = v('./lib/shape.bin', CLOUD_SHAPE_TEXTURE_SIZE); clouds.shapeDetailTexture = v('./lib/shape_detail.bin', CLOUD_SHAPE_DETAIL_TEXTURE_SIZE); clouds.localWeatherTexture = t2('./lib/local_weather.png'); clouds.turbulenceTexture = t2('./lib/turbulence.png') }
 clouds.coverage = .32; clouds.localWeatherVelocity.set(.0008, 0); clouds.events.addEventListener('change', sync); function sync() { aerial.overlay = state.clouds ? clouds.atmosphereOverlay : null; aerial.shadow = state.clouds ? clouds.atmosphereShadow : null; aerial.shadowLength = state.clouds ? clouds.atmosphereShadowLength : null }
 
 // ---------- pipeline ----------
